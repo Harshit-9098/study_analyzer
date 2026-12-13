@@ -1,0 +1,284 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartStudy AI | Your AI Study Partner</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fc;
+            color: #1e293b;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, #4338ca, #7c3aed);
+            color: white;
+            padding: 28px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 34px;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #e0e7ff;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 92%;
+            margin: 35px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.06);
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #312e81;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin: 16px 0 8px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d1d5db;
+            border-radius: 9px;
+            font-size: 15px;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #6366f1;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 22px;
+            border: none;
+            border-radius: 9px;
+            background: #4f46e5;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #3730a3;
+        }
+
+        button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        #result {
+            white-space: pre-wrap;
+            line-height: 1.8;
+            font-size: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .placeholder {
+            color: #94a3b8;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+        }
+
+        @media(max-width: 600px) {
+            header h1 {
+                font-size: 27px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>🎓 SmartStudy AI</h1>
+        <p>Your Personal AI-Powered Study Assistant</p>
+    </header>
+
+    <main class="container">
+
+        <section class="card">
+            <h2>What do you want to study today?</h2>
+
+            <form id="studyForm">
+
+                <label for="topic">Enter Your Topic</label>
+                <input
+                    type="text"
+                    id="topic"
+                    placeholder="Example: Machine Learning, Python, IoT..."
+                    maxlength="2000"
+                    required
+                >
+
+                <label for="task">Choose Study Tool</label>
+                <select id="task">
+                    <option value="explain">AI Topic Analyzer</option>
+                    <option value="notes">Notes Generator</option>
+                    <option value="mcq">MCQ Generator</option>
+                    <option value="quiz">Smart Quiz</option>
+                    <option value="summary">Quick Summary</option>
+                </select>
+
+                <label for="language">Select Language</label>
+                <select id="language">
+                    <option value="English">English</option>
+                    <option value="Hindi">Hindi</option>
+                    <option value="Hinglish">Hinglish</option>
+                </select>
+
+                <label for="difficulty">Difficulty Level</label>
+                <select id="difficulty">
+                    <option value="Beginner">Beginner</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Advanced">Advanced</option>
+                </select>
+
+                <label for="number">Number of Questions (MCQ / Quiz)</label>
+                <input
+                    type="number"
+                    id="number"
+                    value="5"
+                    min="1"
+                    max="20"
+                >
+
+                <button type="submit" id="generateBtn">
+                    ✨ Generate with AI
+                </button>
+
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>📚 AI Generated Result</h2>
+            <div id="result" class="placeholder">
+                Your AI-generated study content will appear here...
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        Made with ❤️ using Python Flask and Google Gemini AI
+    </footer>
+
+    <script>
+        const studyForm = document.getElementById("studyForm");
+        const resultDiv = document.getElementById("result");
+        const generateBtn = document.getElementById("generateBtn");
+
+        studyForm.addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const topic = document.getElementById("topic").value.trim();
+            const task = document.getElementById("task").value;
+            const language = document.getElementById("language").value;
+            const difficulty = document.getElementById("difficulty").value;
+            const number = Number(document.getElementById("number").value);
+
+            if (!topic) {
+                resultDiv.textContent = "Please enter a topic.";
+                return;
+            }
+
+            if (number < 1 || number > 20) {
+                resultDiv.textContent = "Choose between 1 and 20 questions.";
+                return;
+            }
+
+            generateBtn.disabled = true;
+            generateBtn.textContent = "Generating...";
+            resultDiv.textContent = "Please wait! SmartStudy AI is preparing your content...";
+
+            try {
+
+                const response = await fetch("/api/generate", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        topic: topic,
+                        task: task,
+                        language: language,
+                        difficulty: difficulty,
+                        number: number
+                    })
+                });
+
+                const responseText = await response.text();
+
+                let data;
+
+                try {
+                    data = JSON.parse(responseText);
+                } catch {
+                    throw new Error("Server returned an invalid response. Check Flask backend.");
+                }
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Request failed.");
+                }
+
+                resultDiv.classList.remove("placeholder");
+                resultDiv.textContent = data.result || "No result received.";
+
+            } catch(error) {
+
+                resultDiv.textContent = "Error: " + error.message;
+                console.error(error);
+
+            } finally {
+
+                generateBtn.disabled = false;
+                generateBtn.textContent = "✨ Generate with AI";
+
+            }
+
+        });
+    </script>
+
+</body>
+</html>
+
+
