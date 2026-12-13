@@ -1,5 +1,5 @@
 import os
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, send_file
 from dotenv import load_dotenv
 from google import genai
 
@@ -15,7 +15,7 @@ MODEL_NAME = "gemini-3.5-flash-lite"
 
 @app.route("/")
 def home():
-    return render_template("index.html")
+    return send_file("index.html")
 
 
 @app.route("/api/generate", methods=["POST"])
